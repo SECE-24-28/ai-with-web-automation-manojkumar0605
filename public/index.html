@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aetheria | Gemini AI Chatbot</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+  
+  <!-- Markdown & Syntax Highlighting -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background Ambient Glows -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 22h20L12 2z" fill="url(#logoGrad)" />
+            <path d="M12 6l-7 14h14l-7-14z" fill="rgba(255,255,255,0.15)" />
+            <defs>
+              <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#a855f7" />
+                <stop offset="100%" stop-color="#ec4899" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="logo-text">AETHERIA</span>
+        </div>
+        <button id="new-chat-btn" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-sm">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          New Chat
+        </button>
+      </div>
+
+      <!-- Chat History List -->
+      <div class="chat-history-container">
+        <div class="history-label">Recent Conversations</div>
+        <div class="chat-list" id="chat-list">
+          <!-- Chat list items will be injected here by app.js -->
+        </div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <button id="open-settings-btn" class="btn btn-secondary w-full">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-sm">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          Settings
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Workspace -->
+    <main class="chat-workspace">
+      <!-- Top header bar -->
+      <header class="workspace-header">
+        <button id="toggle-sidebar-btn" class="btn btn-icon sidebar-toggle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-md">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <div class="chat-info">
+          <h2 id="active-chat-title" class="active-title">New Conversation</h2>
+          <div class="chat-meta">
+            <span class="status-indicator online"></span>
+            <span id="status-text">Gemini Ready</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="select-wrapper">
+            <select id="model-select">
+              <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (Fast)</option>
+              <option value="gemini-2.5-pro">Gemini 2.5 Pro (Complex)</option>
+              <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+              <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+            </select>
+            <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+        </div>
+      </header>
+
+      <!-- Message Area -->
+      <div class="messages-container" id="messages-container">
+        <!-- Default Welcome Page -->
+        <div class="welcome-screen" id="welcome-screen">
+          <div class="welcome-logo">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2L2 22h20L12 2z" fill="url(#welcomeGrad)" />
+              <defs>
+                <linearGradient id="welcomeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#a855f7" />
+                  <stop offset="100%" stop-color="#ec4899" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h1>Welcome to Aetheria</h1>
+          <p class="welcome-subtitle">A futuristic multimodal interface powered by Google Gemini AI.</p>
+          
+          <div class="suggested-prompts">
+            <button class="suggested-prompt-btn">
+              <span class="prompt-icon">💡</span>
+              <span class="prompt-text">Explain the concept of quantum computing in simple terms.</span>
+            </button>
+            <button class="suggested-prompt-btn">
+              <span class="prompt-icon">🎨</span>
+              <span class="prompt-text">Help me design a CSS glassmorphism card template.</span>
+            </button>
+            <button class="suggested-prompt-btn">
+              <span class="prompt-icon">💻</span>
+              <span class="prompt-text">Write a Python script that scrapes headlines from a website.</span>
+            </button>
+            <button class="suggested-prompt-btn">
+              <span class="prompt-icon">🖼️</span>
+              <span class="prompt-text">Upload an image and ask: "Describe what's happening here."</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Chat Controller -->
+      <div class="chat-input-wrapper">
+        <!-- Image Preview Container -->
+        <div class="image-preview-bar" id="image-preview-bar" style="display: none;">
+          <div class="preview-thumbnail-container">
+            <img id="image-preview" src="" alt="Upload Preview">
+            <button id="remove-image-btn" class="remove-img-btn" title="Remove image">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-xs">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <span class="image-name" id="image-name">image.png</span>
+        </div>
+
+        <form id="chat-form" class="chat-form">
+          <input type="file" id="file-input" accept="image/jpeg, image/png, image/webp" style="display: none;">
+          <button type="button" id="attach-btn" class="btn btn-icon" title="Upload Image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-md">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+          </button>
+          
+          <div class="textarea-container">
+            <textarea id="user-input" placeholder="Type your message, ask a question, or upload an image..." rows="1" required></textarea>
+          </div>
+
+          <button type="button" id="voice-input-btn" class="btn btn-icon" title="Voice Input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-md" id="mic-icon">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+          </button>
+
+          <button type="submit" id="send-btn" class="btn btn-icon btn-send" title="Send Message">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-md">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settings-modal" style="display: none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>System Configuration</h3>
+        <button id="close-settings-btn" class="btn btn-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-md">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- System Prompt -->
+        <div class="setting-group">
+          <label for="system-instruction-input">System Instruction / Personality</label>
+          <span class="setting-desc">Set how the chatbot should behave (e.g. "You are an expert Python coder" or "Be creative and sarcastic").</span>
+          <textarea id="system-instruction-input" placeholder="You are Aetheria, a helpful and highly intelligent AI assistant..."></textarea>
+        </div>
+
+        <!-- Temperature -->
+        <div class="setting-group">
+          <div class="setting-label-row">
+            <label for="temperature-slider">Creativity & Randomness (Temperature)</label>
+            <span id="temperature-val" class="badge">0.7</span>
+          </div>
+          <span class="setting-desc">Higher values make responses more creative but less predictable. Lower values are more factual and consistent.</span>
+          <div class="slider-wrapper">
+            <input type="range" id="temperature-slider" min="0" max="2" step="0.1" value="0.7">
+          </div>
+        </div>
+
+        <!-- Speech Settings -->
+        <div class="setting-group">
+          <label>Speech Output</label>
+          <span class="setting-desc">Configure response read-aloud options.</span>
+          <div class="toggle-row">
+            <span>Auto Read Responses</span>
+            <label class="switch">
+              <input type="checkbox" id="auto-read-toggle">
+              <span class="slider-round"></span>
+            </label>
+          </div>
+          <div class="select-wrapper mt-sm" id="voice-select-wrapper" style="display: none;">
+            <select id="voice-select">
+              <!-- Speech synthesis voices will be loaded here -->
+            </select>
+            <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="setting-group danger-zone">
+          <label>Danger Zone</label>
+          <span class="setting-desc">Irreversible configuration actions.</span>
+          <button id="clear-all-data-btn" class="btn btn-danger mt-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-sm">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            Clear Chat History & Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prism Syntax Highlighting Components (needed for auto loading languages) -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+  
+  <!-- Core JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
